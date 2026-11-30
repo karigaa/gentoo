@@ -1,0 +1,20 @@
+From: Gentoo
+Subject: [PATCH] gtkgstsink: include gstgldisplay_egl.h for Wayland-only builds
+
+The Wayland code path in gtk_gst_sink_initialize_gl() calls
+gst_gl_display_egl_from_gl_display() and gst_gl_display_egl_set_foreign(),
+but <gst/gl/egl/gstgldisplay_egl.h> is only included when the Win32 or X11
+GstGL window backend is available. Builds with only the Wayland backend
+(e.g. USE="-X wayland gstreamer") fail with implicit function declarations.
+
+--- a/gtk/media/gtkgstsink.c
++++ b/gtk/media/gtkgstsink.c
+@@ -45,7 +45,7 @@
+ #include <gst/d3d12/gstd3d12.h>
+ #endif
+ 
+-#if GST_GL_HAVE_PLATFORM_EGL && (GST_GL_HAVE_WINDOW_WIN32 || GST_GL_HAVE_WINDOW_X11)
++#if GST_GL_HAVE_PLATFORM_EGL && (GST_GL_HAVE_WINDOW_WIN32 || GST_GL_HAVE_WINDOW_X11 || GST_GL_HAVE_WINDOW_WAYLAND)
+ #include <gst/gl/egl/gstgldisplay_egl.h>
+ #endif
+ 
